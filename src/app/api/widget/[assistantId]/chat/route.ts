@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { getSiteUrl } from "@/lib/env";
 import { buildSystemPrompt, MarkerFilter } from "@/lib/prompt";
 import {
   assistantIdSchema,
@@ -7,6 +8,7 @@ import {
   type ChatStreamEvent,
 } from "@/lib/validation/widget";
 import { AiRefusalError, isAiConfigured, streamClaudeAnswer } from "@/server/ai/claude";
+import { enqueueEvent } from "@/server/automations/outbox";
 import { offlineAnswer, streamText } from "@/server/ai/offline";
 import {
   checkLimits,
@@ -136,6 +138,15 @@ export async function POST(
           .update({ last_message_at: new Date().toISOString() })
           .eq("id", conversationId);
         send({ type: "done", sources: unanswered ? [] : sources, unanswered });
+        if (unanswered) {
+          await enqueueEvent(admin, assistantId, {
+            event: "question.unanswered",
+            data: {
+              question: message,
+              conversationUrl: `${getSiteUrl()}/dashboard/conversations/${conversationId}`,
+            },
+          });
+        }
       } catch (error) {
         if (!(error instanceof AiRefusalError)) console.error("[chat] answer failed", error);
         send({

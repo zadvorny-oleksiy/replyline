@@ -6,6 +6,7 @@ import {
   Inbox,
   LayoutDashboard,
   MessagesSquare,
+  Plug,
   Settings,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +19,7 @@ const items = [
   { href: "/dashboard/knowledge", label: "Knowledge", icon: BookOpen },
   { href: "/dashboard/conversations", label: "Conversations", icon: MessagesSquare },
   { href: "/dashboard/leads", label: "Leads", icon: Inbox },
+  { href: "/dashboard/integrations", label: "Integrations", icon: Plug },
   { href: "/dashboard/settings", label: "Widget & settings", icon: Settings },
   { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
 ];

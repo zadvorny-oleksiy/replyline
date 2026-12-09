@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
-    "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts"
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts",
+    "telegram:setup": "node --env-file=.env.local scripts/telegram-setup.ts"
   },
   "engines": {
     "node": ">=20.9"

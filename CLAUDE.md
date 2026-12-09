@@ -30,6 +30,7 @@ UI text, README, code comments, commit messages: **English**. The assistant repl
 | `src/server/`              | Server-only code (`import "server-only"`): DB access, AI, text extraction |
 | `src/lib/`                 | Pure helpers shared by client and server (chunking, search terms, prompt) |
 | `supabase/migrations/`     | Schema + RLS. `supabase/tests/database/` = pgTAP security tests           |
+| `src/server/automations/`  | Outbox (enqueue + delivery with retries), Telegram bot client, safe fetch |
 | `src/server/billing/`      | Stripe client, checkout/portal helpers, webhook event handling            |
 | `scripts/seed-demo.ts`     | Seeds the demo business "Lumen Coffee Roasters" (fixed assistant id)      |
 
@@ -46,7 +47,10 @@ UI text, README, code comments, commit messages: **English**. The assistant repl
 6. Without `ANTHROPIC_API_KEY` the app must keep working (offline mode: quoted excerpts). Tests rely on it.
 7. **Billing:** the plan changes only in `public.apply_subscription` (service role), called from the
    signature-verified Stripe webhook. Never from a redirect or a client request. Test keys only.
-8. Default model `claude-opus-5-5` (override with `CLAUDE_MODEL`), effort `low`, server-side refusal
+8. **Notifications** are never sent inline: `enqueueEvent` writes to `outbox`, delivery runs after the
+   response (`after()`) and via `/api/cron/deliver`. Webhook URLs go through `assertSafeWebhookUrl`
+   (SSRF) on save and on every delivery. Visitor text in Telegram messages is HTML-escaped.
+9. Default model `claude-opus-5-5` (override with `CLAUDE_MODEL`), effort `low`, server-side refusal
    fallbacks on.
 
 ## Commands

@@ -59,6 +59,13 @@ jobs:
             echo "DEMO_PASSWORD=$(openssl rand -hex 16)"
             # Billing e2e tests sign fake Stripe events with this secret; no Stripe account needed.
             echo "STRIPE_WEBHOOK_SECRET=whsec_ci_$(openssl rand -hex 16)"
+            # Notifications go to fake Telegram/webhook servers that the e2e test starts.
+            echo "TELEGRAM_BOT_TOKEN=123456:ci-fake-token"
+            echo "TELEGRAM_BOT_USERNAME=ReplylineCIBot"
+            echo "TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 16)"
+            echo "TELEGRAM_API_URL=http://127.0.0.1:55398"
+            echo "CRON_SECRET=$(openssl rand -hex 16)"
+            echo "ALLOW_PRIVATE_WEBHOOKS=true"
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3001"
             echo "E2E_BASE_URL=http://localhost:3001"
           } >> "$GITHUB_ENV"

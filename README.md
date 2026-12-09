@@ -23,6 +23,10 @@ what's missing from your knowledge base.
 - **Plans and payments**: Free and Pro plans with Stripe Checkout and the Stripe customer portal
   (upgrade, cancel, change card, invoices). Plan limits (answers per month, documents) are enforced in
   the database.
+- **Automations**: new leads (and, optionally, unanswered questions) go to the owner's Telegram via a
+  bot, and to any HTTPS endpoint as signed JSON webhooks: Google Sheets (a ready Apps Script is
+  included), Zapier, Make, n8n. Owners and the operator also get Telegram notices about subscription
+  changes and failed payments.
 - **Works without an AI key**: offline mode answers with quoted excerpts, which keeps tests free and
   deterministic.
 
@@ -37,12 +41,20 @@ what's missing from your knowledge base.
 - Stripe webhooks are signature-verified, processed once per event id, and applied only if newer than
   the stored state, so retries and out-of-order deliveries can't flip a plan. The plan never changes
   because a browser reached the success page.
+- Notifications go through an outbox table and are retried with exponential backoff, so a slow or
+  broken endpoint never breaks the chat and nothing is lost. Each job is claimed by one worker only
+  (`FOR UPDATE SKIP LOCKED`).
+- Webhook URLs are checked against internal addresses before saving and again (after DNS
+  resolution) before every delivery (SSRF protection); redirects are not followed. Deliveries are
+  signed with HMAC-SHA256 and a timestamp.
+- Telegram linking uses single-use, expiring codes (only hashes stored); the bot webhook checks
+  Telegram's secret header.
 - The app refuses live Stripe keys unless explicitly allowed (it is a demo).
 - The app can't be framed (clickjacking), except the widget page, which holds no owner data.
 
 ## Stack
 
-Next.js 16 · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, RLS) · Claude API · Stripe · Zod ·
+Next.js 16 · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, RLS) · Claude API · Stripe · Telegram Bot API · Zod ·
 Vitest · pgTAP · Playwright · GitHub Actions
 
 ## Run locally
@@ -68,7 +80,7 @@ The Pro price and the customer-portal settings are created in your Stripe test a
 ## Tests
 
 ```bash
-npm run check      # lint, types, formatting, 38 unit tests
-npm run test:db    # 41 database tests: RLS, plan limits, webhook ordering
-npm run test:e2e   # 10 end-to-end tests: sign-up → upload → chat → lead, widget, billing webhooks
+npm run check      # lint, types, formatting, 60 unit tests
+npm run test:db    # 52 database tests: RLS, plan limits, webhook ordering, delivery queue
+npm run test:e2e   # 12 end-to-end tests: chat → lead, widget, billing, Telegram + webhooks
 ```

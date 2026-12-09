@@ -2,7 +2,9 @@ import "server-only";
 
 import type Stripe from "stripe";
 
-import { toSubscriptionUpdate } from "@/lib/billing-sync";
+import { planForStatus, toSubscriptionUpdate } from "@/lib/billing-sync";
+import { getSiteUrl } from "@/lib/env";
+import { enqueueEvent, enqueueOperatorEvent } from "@/server/automations/outbox";
 import { createAdminClient } from "@/server/supabase-admin";
 
 /**
@@ -46,6 +48,11 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<string> {
     case "customer.subscription.resumed": {
       const update = toSubscriptionUpdate(event.data.object);
       if (!update) break;
+      const { data: before } = await admin
+        .from("billing")
+        .select("plan")
+        .eq("assistant_id", update.assistantId)
+        .maybeSingle();
       const { data: plan, error } = await admin.rpc("apply_subscription", {
         p_assistant_id: update.assistantId,
         p_customer_id: update.customerId,
@@ -58,6 +65,45 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<string> {
       });
       if (error) throw new Error(`apply_subscription failed: ${error.message}`);
       result = plan ? `plan ${plan}` : "stale";
+      if (plan && before && before.plan !== plan) {
+        const newPlan = planForStatus(update.status);
+        await enqueueEvent(admin, update.assistantId, {
+          event: "plan.changed",
+          data: { plan: newPlan },
+        });
+        const { data: assistant } = await admin
+          .from("assistants")
+          .select("name")
+          .eq("id", update.assistantId)
+          .single();
+        await enqueueOperatorEvent(admin, {
+          event: "operator.subscription",
+          data: {
+            assistantName: assistant?.name ?? update.assistantId,
+            plan: newPlan,
+            status: update.status,
+          },
+        });
+      }
+      break;
+    }
+    case "invoice.payment_failed": {
+      const invoice = event.data.object;
+      const customerId =
+        typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+      if (!customerId) break;
+      const { data: billing } = await admin
+        .from("billing")
+        .select("assistant_id")
+        .eq("stripe_customer_id", customerId)
+        .maybeSingle();
+      if (billing) {
+        await enqueueEvent(admin, billing.assistant_id, {
+          event: "payment.failed",
+          data: { billingUrl: `${getSiteUrl()}/dashboard/billing` },
+        });
+        result = "owner notified";
+      }
       break;
     }
   }

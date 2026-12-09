@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { getSiteUrl } from "@/lib/env";
 import { assistantIdSchema, leadRequestSchema } from "@/lib/validation/widget";
+import { enqueueEvent } from "@/server/automations/outbox";
 import { clientIp, getPublicAssistant, hashIp } from "@/server/chat";
 import { createAdminClient } from "@/server/supabase-admin";
 
@@ -68,5 +70,16 @@ export async function POST(
     console.error("[lead] insert failed", error);
     return NextResponse.json({ error: "Could not send. Try again." }, { status: 500 });
   }
+  await enqueueEvent(admin, assistantId, {
+    event: "lead.created",
+    data: {
+      name: body.data.name,
+      contact: body.data.contact,
+      note: body.data.note,
+      conversationUrl: conversationId
+        ? `${getSiteUrl()}/dashboard/conversations/${conversationId}`
+        : null,
+    },
+  });
   return NextResponse.json({ ok: true });
 }

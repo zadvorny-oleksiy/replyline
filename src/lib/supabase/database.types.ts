@@ -206,6 +206,51 @@ export type Database = {
           },
         ];
       };
+      integrations: {
+        Row: {
+          assistant_id: string;
+          notify_leads: boolean;
+          notify_unanswered: boolean;
+          telegram_chat_id: number | null;
+          telegram_connected_at: string | null;
+          telegram_username: string | null;
+          updated_at: string;
+          webhook_secret: string;
+          webhook_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          assistant_id: string;
+          notify_leads?: boolean;
+          notify_unanswered?: boolean;
+          telegram_chat_id?: number | null;
+          telegram_connected_at?: string | null;
+          telegram_username?: string | null;
+          updated_at?: string;
+          webhook_secret?: string;
+          webhook_url?: string | null;
+        };
+        Update: {
+          assistant_id?: string;
+          notify_leads?: boolean;
+          notify_unanswered?: boolean;
+          telegram_chat_id?: number | null;
+          telegram_connected_at?: string | null;
+          telegram_username?: string | null;
+          updated_at?: string;
+          webhook_secret?: string;
+          webhook_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "integrations_assistant_id_fkey";
+            columns: ["assistant_id"];
+            isOneToOne: true;
+            referencedRelation: "assistants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       leads: {
         Row: {
           assistant_id: string;
@@ -304,6 +349,57 @@ export type Database = {
           },
         ];
       };
+      outbox: {
+        Row: {
+          assistant_id: string | null;
+          attempts: number;
+          channel: string;
+          created_at: string;
+          event: string;
+          id: number;
+          last_error: string | null;
+          next_attempt_at: string;
+          payload: NonNullable<Json>;
+          sent_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assistant_id?: string | null;
+          attempts?: number;
+          channel: string;
+          created_at?: string;
+          event: string;
+          id?: never;
+          last_error?: string | null;
+          next_attempt_at?: string;
+          payload: NonNullable<Json>;
+          sent_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          assistant_id?: string | null;
+          attempts?: number;
+          channel?: string;
+          created_at?: string;
+          event?: string;
+          id?: never;
+          last_error?: string | null;
+          next_attempt_at?: string;
+          payload?: NonNullable<Json>;
+          sent_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "outbox_assistant_id_fkey";
+            columns: ["assistant_id"];
+            isOneToOne: false;
+            referencedRelation: "assistants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       stripe_events: {
         Row: {
           id: string;
@@ -323,6 +419,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      telegram_link_codes: {
+        Row: {
+          assistant_id: string;
+          code_hash: string;
+          expires_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assistant_id: string;
+          code_hash: string;
+          expires_at?: string;
+        };
+        Update: {
+          assistant_id?: string;
+          code_hash?: string;
+          expires_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "telegram_link_codes_assistant_id_fkey";
+            columns: ["assistant_id"];
+            isOneToOne: false;
+            referencedRelation: "assistants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -340,6 +463,28 @@ export type Database = {
         };
         Returns: string;
       };
+      claim_outbox: {
+        Args: { p_limit?: number };
+        Returns: {
+          assistant_id: string | null;
+          attempts: number;
+          channel: string;
+          created_at: string;
+          event: string;
+          id: number;
+          last_error: string | null;
+          next_attempt_at: string;
+          payload: NonNullable<Json>;
+          sent_at: string | null;
+          status: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "outbox";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       match_chunks: {
         Args: { p_assistant_id: string; p_limit?: number; p_query: string; p_terms: string[] };
         Returns: {
@@ -352,6 +497,7 @@ export type Database = {
       };
       plan_document_limit: { Args: { p_plan: string }; Returns: number };
       plan_message_limit: { Args: { p_plan: string }; Returns: number };
+      prune_outbox: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       [_ in never]: never;
