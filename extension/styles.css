@@ -1,0 +1,183 @@
+:root {
+  --ink: #1b1f3b;
+  --muted: #5b6080;
+  --indigo: #4b3fe0;
+  --indigo-dark: #3a2fc4;
+  --bg: #f5f6fb;
+  --line: #dfe2ee;
+  --bubble: #e7e9f6;
+  --danger: #b42318;
+  --ok: #067647;
+  color-scheme: light;
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--indigo);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.brand img {
+  width: 22px;
+  height: 22px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="password"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+legend {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.choice input {
+  accent-color: var(--indigo);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--indigo);
+  color: #fff;
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: var(--indigo-dark);
+}
+
+.primary:disabled {
+  background: #a9a4ee;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef3f2;
+  color: var(--danger);
+}
+
+.success {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.preview {
+  max-height: 140px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  font:
+    12px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+}
+
+[hidden] {
+  display: none !important;
+}

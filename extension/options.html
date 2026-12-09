@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Replyline extension settings</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        background: var(--bg);
+        padding: 48px 20px;
+      }
+      main {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 28px;
+        border-radius: 20px;
+        background: #fff;
+      }
+      h1 {
+        font-size: 22px;
+        line-height: 1.2;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stack">
+      <p class="brand"><img src="icons/32.png" alt="" /> Replyline</p>
+      <h1>Connect the extension</h1>
+
+      <section id="connected" class="stack" hidden>
+        <p id="connected-text" class="success" role="status"></p>
+        <p class="muted">
+          Open any website and click the Replyline icon (or press Alt+Shift+K) to add the page.
+        </p>
+        <button id="disconnect" type="button" class="secondary">Disconnect</button>
+      </section>
+
+      <form id="connect" class="stack" novalidate>
+        <p class="muted">
+          In Replyline, open <strong>Chrome extension</strong> in the dashboard, create a key and
+          paste it here.
+        </p>
+        <label>
+          Replyline address
+          <input id="server" type="url" autocomplete="url" required />
+        </label>
+        <label>
+          Extension key
+          <input
+            id="key"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="rlk_…"
+            required
+          />
+        </label>
+        <p id="error" class="error small" role="alert" hidden></p>
+        <button id="submit" type="submit" class="primary">Connect</button>
+      </form>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

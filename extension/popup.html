@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Add to Replyline</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        width: 360px;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stack">
+      <p class="brand"><img src="icons/32.png" alt="" /> Replyline</p>
+
+      <p id="loading" class="muted">Reading the page…</p>
+
+      <section id="setup" class="stack" hidden>
+        <p>Connect the extension to your Replyline account first.</p>
+        <button type="button" class="primary" data-open-settings>Open settings</button>
+      </section>
+
+      <form id="save" class="stack" hidden>
+        <p id="target" class="small muted"></p>
+        <p id="existing" class="notice small" hidden></p>
+        <p id="limit" class="notice small" hidden></p>
+        <label>
+          Title
+          <input id="title" type="text" maxlength="200" required />
+        </label>
+        <fieldset id="scope" hidden>
+          <legend>What to add</legend>
+          <label class="choice"
+            ><input type="radio" name="scope" value="page" /> <span id="scope-page"></span
+          ></label>
+          <label class="choice"
+            ><input type="radio" name="scope" value="selection" /> <span id="scope-selection"></span
+          ></label>
+        </fieldset>
+        <details>
+          <summary class="small">Preview the text</summary>
+          <p id="preview" class="preview"></p>
+        </details>
+        <p id="save-error" class="error small" role="alert" hidden></p>
+        <button id="submit" type="submit" class="primary">Add to knowledge base</button>
+      </form>
+
+      <section id="done" class="stack" hidden>
+        <p id="done-title" class="success" role="status"></p>
+        <p id="done-text" class="small muted"></p>
+        <a id="done-link" class="small" target="_blank" rel="noopener">Open knowledge base</a>
+      </section>
+
+      <section id="failed" class="stack" hidden>
+        <p id="failed-text" class="error small" role="alert"></p>
+        <button type="button" class="secondary" data-open-settings hidden>Open settings</button>
+      </section>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -67,3 +67,6 @@ next-env.d.ts
 # private notes for the owner (Ukrainian) and the project plan, kept out of the public repo
 /NOTES-UA.md
 /PLAN-UA.md
+
+# Packed Chrome extension (built by scripts/pack-extension.mjs)
+/public/downloads/

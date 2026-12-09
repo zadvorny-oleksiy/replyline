@@ -33,6 +33,7 @@ UI text, README, code comments, commit messages: **English**. The assistant repl
 | `src/server/automations/`  | Outbox (enqueue + delivery with retries), Telegram bot client, safe fetch |
 | `src/server/billing/`      | Stripe client, checkout/portal helpers, webhook event handling            |
 | `scripts/seed-demo.ts`     | Seeds the demo business "Lumen Coffee Roasters" (fixed assistant id)      |
+| `extension/`               | Chrome extension (MV3, plain JS); API in `src/app/api/extension/`         |
 
 ## Non-negotiable rules
 
@@ -50,8 +51,11 @@ UI text, README, code comments, commit messages: **English**. The assistant repl
 8. **Notifications** are never sent inline: `enqueueEvent` writes to `outbox`, delivery runs after the
    response (`after()`) and via `/api/cron/deliver`. Webhook URLs go through `assertSafeWebhookUrl`
    (SSRF) on save and on every delivery. Visitor text in Telegram messages is HTML-escaped.
-9. Default model `claude-opus-5-5` (override with `CLAUDE_MODEL`), effort `low`, server-side refusal
-   fallbacks on.
+9. **Extension API:** Bearer API key only (never cookies), CORS `*`, keys stored as SHA-256, every
+   request goes through `authenticateExtension` (hourly limit). Pages are saved only via
+   `public.save_web_document` (atomic). The extension keeps minimal permissions (`activeTab`).
+10. Default model `claude-opus-5-5` (override with `CLAUDE_MODEL`), effort `low`, server-side refusal
+    fallbacks on.
 
 ## Commands
 

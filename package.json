@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/pack-extension.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/pack-extension.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -17,7 +19,8 @@
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.ts",
-    "telegram:setup": "node --env-file=.env.local scripts/telegram-setup.ts"
+    "telegram:setup": "node --env-file=.env.local scripts/telegram-setup.ts",
+    "extension:pack": "node scripts/pack-extension.mjs"
   },
   "engines": {
     "node": ">=20.9"

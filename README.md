@@ -30,6 +30,9 @@ what's missing from your knowledge base.
 - **Product landing page with a live demo**: the hero is the real widget for the demo business;
   suggested questions are sent into it with `postMessage` (same-origin only), so visitors try the
   product before signing up.
+- **Chrome extension**: "Add to knowledge base" saves the page you're on (or just the selected
+  text) in one click. It keeps the main content and drops menus, footers and hidden elements, but
+  keeps collapsed FAQ answers. Saving the same page again updates it instead of duplicating it.
 - **Works without an AI key**: offline mode answers with quoted excerpts, which keeps tests free and
   deterministic.
 
@@ -52,6 +55,11 @@ what's missing from your knowledge base.
   signed with HMAC-SHA256 and a timestamp.
 - Telegram linking uses single-use, expiring codes (only hashes stored); the bot webhook checks
   Telegram's secret header.
+- The Chrome extension asks for the minimum: `activeTab` (it reads a page only when you click its
+  icon), `scripting` and `storage`, with no background process. It authenticates with an API key
+  the owner creates in the dashboard; only the key's SHA-256 is stored, keys are rate-limited and
+  can be revoked. The extension API allows any origin but never uses cookies, and it accepts plain
+  http only for localhost. A page is saved atomically (document + sections in one transaction).
 - The app refuses live Stripe keys unless explicitly allowed (it is a demo).
 - The app can't be framed (clickjacking), except the widget page, which holds no owner data.
 
@@ -80,10 +88,24 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook   # prints the whse
 
 The Pro price and the customer-portal settings are created in your Stripe test account on first use.
 
+### Chrome extension
+
+The source is in `extension/` (Manifest V3, plain JavaScript, no build step). To try it:
+
+1. In the dashboard, open **Chrome extension** and create a key.
+2. Open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the
+   `extension` folder (or the folder from the dashboard's .zip download).
+3. Click the extension icon, paste the key and `http://localhost:3000`, then open any website and
+   click the icon again (or press Alt+Shift+K).
+
+`npm run dev` and `npm run build` pack the extension into `public/downloads/replyline-extension.zip`,
+set to connect to the site's own address.
+
 ## Tests
 
 ```bash
-npm run check      # lint, types, formatting, 60 unit tests
-npm run test:db    # 52 database tests: RLS, plan limits, webhook ordering, delivery queue
-npm run test:e2e   # 16 end-to-end tests: landing demo, chat → lead, widget, billing, Telegram + webhooks
+npm run check      # lint, types, formatting, 67 unit tests
+npm run test:db    # 72 database tests: RLS, plan limits, webhook ordering, delivery queue, API keys
+npm run test:e2e   # 17 end-to-end tests: landing demo, chat → lead, widget, billing, Telegram +
+                   # webhooks, and the real Chrome extension loaded in Chromium
 ```

@@ -28,7 +28,13 @@ export default defineConfig({
         timeout: 120_000,
       },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: /extension\.spec\.ts/,
+    },
+    // Loads the real Chrome extension (its own persistent browser, see the spec).
+    { name: "extension", use: { ...devices["Desktop Chrome"] }, testMatch: /extension\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(widget|landing)\.spec\.ts/ },
   ],
 });

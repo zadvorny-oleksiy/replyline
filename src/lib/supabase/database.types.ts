@@ -3,6 +3,51 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          assistant_id: string;
+          created_at: string;
+          id: string;
+          key_hash: string;
+          key_prefix: string;
+          last_used_at: string | null;
+          name: string;
+          window_count: number;
+          window_started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assistant_id: string;
+          created_at?: string;
+          id?: string;
+          key_hash: string;
+          key_prefix: string;
+          last_used_at?: string | null;
+          name: string;
+          window_count?: number;
+          window_started_at?: string;
+        };
+        Update: {
+          assistant_id?: string;
+          created_at?: string;
+          id?: string;
+          key_hash?: string;
+          key_prefix?: string;
+          last_used_at?: string | null;
+          name?: string;
+          window_count?: number;
+          window_started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_assistant_id_fkey";
+            columns: ["assistant_id"];
+            isOneToOne: false;
+            referencedRelation: "assistants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       assistants: {
         Row: {
           accent_color: string;
@@ -175,7 +220,9 @@ export type Database = {
           created_at: string;
           id: string;
           source_type: string;
+          source_url: string | null;
           title: string;
+          updated_at: string;
         };
         ComputedFields: never;
         Insert: {
@@ -185,7 +232,9 @@ export type Database = {
           created_at?: string;
           id?: string;
           source_type: string;
+          source_url?: string | null;
           title: string;
+          updated_at?: string;
         };
         Update: {
           assistant_id?: string;
@@ -194,7 +243,9 @@ export type Database = {
           created_at?: string;
           id?: string;
           source_type?: string;
+          source_url?: string | null;
           title?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
@@ -498,6 +549,26 @@ export type Database = {
       plan_document_limit: { Args: { p_plan: string }; Returns: number };
       plan_message_limit: { Args: { p_plan: string }; Returns: number };
       prune_outbox: { Args: Record<PropertyKey, never>; Returns: number };
+      save_web_document: {
+        Args: {
+          p_assistant_id: string;
+          p_char_count: number;
+          p_chunks: string[];
+          p_source_url: string;
+          p_title: string;
+        };
+        Returns: {
+          created: boolean;
+          document_id: string;
+        }[];
+      };
+      use_api_key: {
+        Args: { p_hourly_limit?: number; p_key_hash: string };
+        Returns: {
+          allowed: boolean;
+          assistant_id: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;

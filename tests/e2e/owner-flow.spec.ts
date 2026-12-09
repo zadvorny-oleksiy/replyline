@@ -1,21 +1,12 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
+import { signUp } from "./helpers";
 import { makePdf } from "./pdf";
 
 /**
  * The whole owner journey: sign up → add knowledge (text + PDF) → ask in the preview →
  * an unknown question turns into a lead → it shows up in the dashboard.
  */
-async function signUp(page: Page) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@test.example`;
-  await page.goto("/signup");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("e2e-password-123");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/knowledge$/);
-  return email;
-}
-
 test("owner builds an assistant and receives a lead", async ({ page }) => {
   await signUp(page);
 
