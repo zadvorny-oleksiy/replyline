@@ -70,3 +70,4 @@ next-env.d.ts
 
 # Packed Chrome extension (built by scripts/pack-extension.mjs)
 /public/downloads/
+/CONTRA.md
