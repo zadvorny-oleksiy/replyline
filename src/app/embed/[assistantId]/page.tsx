@@ -14,7 +14,7 @@ export default async function EmbedPage({
   searchParams,
 }: PageProps<"/embed/[assistantId]">) {
   const { assistantId } = await params;
-  const { preview } = await searchParams;
+  const { preview, scope } = await searchParams;
   if (!assistantIdSchema.safeParse(assistantId).success) notFound();
   const assistant = await getPublicAssistant(createAdminClient(), assistantId);
   if (!assistant) notFound();
@@ -25,6 +25,7 @@ export default async function EmbedPage({
       greeting={assistant.greeting}
       accentColor={assistant.accentColor}
       embedded={preview !== "1"}
+      scope={typeof scope === "string" && /^[a-z]{1,20}$/.test(scope) ? scope : undefined}
     />
   );
 }

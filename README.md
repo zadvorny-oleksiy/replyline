@@ -27,6 +27,9 @@ what's missing from your knowledge base.
   bot, and to any HTTPS endpoint as signed JSON webhooks: Google Sheets (a ready Apps Script is
   included), Zapier, Make, n8n. Owners and the operator also get Telegram notices about subscription
   changes and failed payments.
+- **Product landing page with a live demo**: the hero is the real widget for the demo business;
+  suggested questions are sent into it with `postMessage` (same-origin only), so visitors try the
+  product before signing up.
 - **Works without an AI key**: offline mode answers with quoted excerpts, which keeps tests free and
   deterministic.
 
@@ -64,7 +67,7 @@ npm install
 npx supabase start                       # needs Docker
 cp .env.example .env.local               # fill in values from `npx supabase status`
 npm run seed:demo
-npm run dev                              # http://localhost:3000/demo
+npm run dev                              # http://localhost:3000 (landing), /demo (shop demo)
 ```
 
 Add `ANTHROPIC_API_KEY` to `.env.local` for real AI answers; without it the assistant runs in offline mode.
@@ -82,5 +85,5 @@ The Pro price and the customer-portal settings are created in your Stripe test a
 ```bash
 npm run check      # lint, types, formatting, 60 unit tests
 npm run test:db    # 52 database tests: RLS, plan limits, webhook ordering, delivery queue
-npm run test:e2e   # 12 end-to-end tests: chat → lead, widget, billing, Telegram + webhooks
+npm run test:e2e   # 16 end-to-end tests: landing demo, chat → lead, widget, billing, Telegram + webhooks
 ```

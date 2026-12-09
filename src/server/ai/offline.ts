@@ -16,8 +16,9 @@ export function offlineAnswer(excerpts: KnowledgeExcerpt[]): { text: string; una
       unanswered: true,
     };
   }
-  const excerpt =
-    best.content.length > 600 ? `${best.content.slice(0, 600).trimEnd()}…` : best.content;
+  // Markdown heading markers read as noise in a chat bubble.
+  const plain = best.content.replace(/^#+\s*/gm, "");
+  const excerpt = plain.length > 600 ? `${plain.slice(0, 600).trimEnd()}…` : plain;
   return {
     text: `Here is what I found in "${best.title}":\n\n${excerpt}\n\n(Offline demo mode: this is a quoted excerpt, not an AI answer.)`,
     unanswered: false,

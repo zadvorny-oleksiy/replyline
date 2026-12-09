@@ -15,17 +15,18 @@ type Message = {
 
 type Stored = { visitorId: string; conversationId?: string; messages: Message[] };
 
-function storageKey(assistantId: string) {
-  return `replyline:${assistantId}`;
+/** `scope` keeps separate histories, e.g. the landing-page demo vs. the demo shop site. */
+function storageKey(assistantId: string, scope?: string) {
+  return scope ? `replyline:${scope}:${assistantId}` : `replyline:${assistantId}`;
 }
 
 function newVisitorId() {
   return crypto.randomUUID().replace(/-/g, "");
 }
 
-function load(assistantId: string): Stored {
+function load(assistantId: string, scope?: string): Stored {
   try {
-    const raw = localStorage.getItem(storageKey(assistantId));
+    const raw = localStorage.getItem(storageKey(assistantId, scope));
     if (raw) {
       const parsed = JSON.parse(raw) as Stored;
       if (typeof parsed.visitorId === "string" && Array.isArray(parsed.messages)) return parsed;
@@ -36,10 +37,10 @@ function load(assistantId: string): Stored {
   return { visitorId: newVisitorId(), messages: [] };
 }
 
-function save(assistantId: string, data: Stored) {
+function save(assistantId: string, scope: string | undefined, data: Stored) {
   try {
     localStorage.setItem(
-      storageKey(assistantId),
+      storageKey(assistantId, scope),
       JSON.stringify({ ...data, messages: data.messages.filter((m) => !m.error).slice(-30) }),
     );
   } catch {
@@ -64,12 +65,14 @@ export function ChatWidget({
   greeting,
   accentColor,
   embedded,
+  scope,
 }: {
   assistantId: string;
   name: string;
   greeting: string;
   accentColor: string;
   embedded: boolean;
+  scope?: string;
 }) {
   const [state, setState] = useState<Stored | null>(null);
   const [input, setInput] = useState("");
@@ -81,19 +84,36 @@ export function ChatWidget({
   useEffect(() => {
     // localStorage is only available after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(load(assistantId));
-  }, [assistantId]);
+    setState(load(assistantId, scope));
+  }, [assistantId, scope]);
 
   useEffect(() => {
-    if (state) save(assistantId, state);
+    if (state) save(assistantId, scope, state);
     listRef.current?.lastElementChild?.scrollIntoView({ block: "end" });
-  }, [assistantId, state]);
+  }, [assistantId, scope, state]);
 
   const messages = state?.messages ?? [];
 
   async function send(event: FormEvent) {
     event.preventDefault();
-    const text = input.trim();
+    await ask(input.trim());
+  }
+
+  // The landing page (same origin only) can ask the demo a suggested question.
+  const askRef = useRef<(text: string) => Promise<void>>(async () => {});
+  useEffect(() => {
+    function onMessage(event: MessageEvent) {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string; text?: unknown } | null;
+      if (data?.type === "replyline:ask" && typeof data.text === "string") {
+        void askRef.current(data.text.slice(0, MAX_QUESTION_LENGTH));
+      }
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  async function ask(text: string) {
     if (!text || busy || !state) return;
     setInput("");
     setBusy(true);
@@ -166,6 +186,10 @@ export function ChatWidget({
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    askRef.current = ask;
+  });
 
   return (
     <div className="flex h-dvh flex-col bg-white text-gray-900">
