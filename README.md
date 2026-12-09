@@ -60,6 +60,9 @@ what's missing from your knowledge base.
   the owner creates in the dashboard; only the key's SHA-256 is stored, keys are rate-limited and
   can be revoked. The extension API allows any origin but never uses cookies, and it accepts plain
   http only for localhost. A page is saved atomically (document + sections in one transaction).
+- A daily cap on Claude answers across the whole site (`AI_DAILY_ANSWER_LIMIT`, default 300)
+  protects a public demo from running up the API bill; over the cap the assistant switches to
+  offline mode instead of failing.
 - The app refuses live Stripe keys unless explicitly allowed (it is a demo).
 - The app can't be framed (clickjacking), except the widget page, which holds no owner data.
 

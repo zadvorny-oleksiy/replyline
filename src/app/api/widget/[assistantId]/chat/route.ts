@@ -7,7 +7,8 @@ import {
   chatRequestSchema,
   type ChatStreamEvent,
 } from "@/lib/validation/widget";
-import { AiRefusalError, isAiConfigured, streamClaudeAnswer } from "@/server/ai/claude";
+import { canUseAi } from "@/server/ai/budget";
+import { AiRefusalError, streamClaudeAnswer } from "@/server/ai/claude";
 import { enqueueEvent } from "@/server/automations/outbox";
 import { offlineAnswer, streamText } from "@/server/ai/offline";
 import {
@@ -75,6 +76,7 @@ export async function POST(
   });
 
   const excerpts = await retrieveExcerpts(admin, assistantId, message);
+  const useAi = await canUseAi(admin);
   const sources = uniqueSources(excerpts);
 
   const encoder = new TextEncoder();
@@ -95,7 +97,7 @@ export async function POST(
       let answer = "";
       let unanswered = false;
       try {
-        if (isAiConfigured()) {
+        if (useAi) {
           const filter = new MarkerFilter();
           for await (const delta of streamClaudeAnswer({
             system: buildSystemPrompt(assistant),
@@ -132,6 +134,7 @@ export async function POST(
           content: answer.slice(0, 8000),
           sources: unanswered ? [] : sources,
           unanswered,
+          ai_generated: useAi,
         });
         await admin
           .from("conversations")

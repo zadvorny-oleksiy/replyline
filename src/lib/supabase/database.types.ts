@@ -353,6 +353,7 @@ export type Database = {
       };
       messages: {
         Row: {
+          ai_generated: boolean;
           assistant_id: string;
           content: string;
           conversation_id: string;
@@ -364,6 +365,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          ai_generated?: boolean;
           assistant_id: string;
           content: string;
           conversation_id: string;
@@ -374,6 +376,7 @@ export type Database = {
           unanswered?: boolean;
         };
         Update: {
+          ai_generated?: boolean;
           assistant_id?: string;
           content?: string;
           conversation_id?: string;
