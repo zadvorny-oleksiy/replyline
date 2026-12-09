@@ -1,4 +1,9 @@
+import { existsSync } from "node:fs";
+
 import { defineConfig, devices } from "@playwright/test";
+
+// Tests sign Stripe webhook payloads with the same secret as the app (STRIPE_WEBHOOK_SECRET).
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 /**
  * End-to-end tests against an app connected to the LOCAL Supabase stack, with no

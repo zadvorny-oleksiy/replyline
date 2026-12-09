@@ -55,7 +55,14 @@ export default async function OverviewPage() {
       <div>
         <div className="mb-1 flex justify-between text-xs text-muted-foreground">
           <span>Plan usage</span>
-          <span>{usedPct}%</span>
+          <span>
+            {usedPct}%{" "}
+            {usedPct >= 80 ? (
+              <Link href="/dashboard/billing" className="text-primary underline underline-offset-4">
+                Upgrade
+              </Link>
+            ) : null}
+          </span>
         </div>
         <div
           className="h-2 overflow-hidden rounded-full bg-muted"

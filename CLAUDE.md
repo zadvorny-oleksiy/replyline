@@ -12,7 +12,7 @@ Plan (stages, in Ukrainian): `PLAN-UA.md` (local only, gitignored). Stage explan
 ## Stack
 
 Next.js 16 (App Router, `src/`) + TypeScript · Tailwind CSS v4 + shadcn/ui (Base UI) · Supabase (Postgres,
-Auth, RLS, full-text + trigram search) · Claude API (`@anthropic-ai/sdk`) · unpdf · Zod · Vitest, pgTAP,
+Auth, RLS, full-text + trigram search) · Claude API (`@anthropic-ai/sdk`) · Stripe · unpdf · Zod · Vitest, pgTAP,
 Playwright.
 
 ## Language
@@ -30,6 +30,7 @@ UI text, README, code comments, commit messages: **English**. The assistant repl
 | `src/server/`              | Server-only code (`import "server-only"`): DB access, AI, text extraction |
 | `src/lib/`                 | Pure helpers shared by client and server (chunking, search terms, prompt) |
 | `supabase/migrations/`     | Schema + RLS. `supabase/tests/database/` = pgTAP security tests           |
+| `src/server/billing/`      | Stripe client, checkout/portal helpers, webhook event handling            |
 | `scripts/seed-demo.ts`     | Seeds the demo business "Lumen Coffee Roasters" (fixed assistant id)      |
 
 ## Non-negotiable rules
@@ -43,7 +44,9 @@ UI text, README, code comments, commit messages: **English**. The assistant repl
 5. Document text and visitor messages are **untrusted** in prompts: wrap in tags, escape `<`/`>`, keep the
    safety rules in the system prompt ahead of owner instructions.
 6. Without `ANTHROPIC_API_KEY` the app must keep working (offline mode: quoted excerpts). Tests rely on it.
-7. Default model `claude-opus-5-5` (override with `CLAUDE_MODEL`), effort `low`, server-side refusal
+7. **Billing:** the plan changes only in `public.apply_subscription` (service role), called from the
+   signature-verified Stripe webhook. Never from a redirect or a client request. Test keys only.
+8. Default model `claude-opus-5-5` (override with `CLAUDE_MODEL`), effort `low`, server-side refusal
    fallbacks on.
 
 ## Commands

@@ -57,6 +57,8 @@ jobs:
             echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
             echo "IP_HASH_SECRET=$(openssl rand -hex 24)"
             echo "DEMO_PASSWORD=$(openssl rand -hex 16)"
+            # Billing e2e tests sign fake Stripe events with this secret; no Stripe account needed.
+            echo "STRIPE_WEBHOOK_SECRET=whsec_ci_$(openssl rand -hex 16)"
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3001"
             echo "E2E_BASE_URL=http://localhost:3001"
           } >> "$GITHUB_ENV"

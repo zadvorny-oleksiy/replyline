@@ -1,6 +1,13 @@
 "use client";
 
-import { BookOpen, Inbox, LayoutDashboard, MessagesSquare, Settings } from "lucide-react";
+import {
+  BookOpen,
+  CreditCard,
+  Inbox,
+  LayoutDashboard,
+  MessagesSquare,
+  Settings,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,6 +19,7 @@ const items = [
   { href: "/dashboard/conversations", label: "Conversations", icon: MessagesSquare },
   { href: "/dashboard/leads", label: "Leads", icon: Inbox },
   { href: "/dashboard/settings", label: "Widget & settings", icon: Settings },
+  { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
 ];
 
 export function DashboardNav() {

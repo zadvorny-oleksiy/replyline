@@ -23,6 +23,20 @@ function monthStartUtc() {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
 }
 
+/** AI answers this month and documents stored, for the plan meters. */
+export async function getUsage() {
+  const supabase = await createClient();
+  const [answers, documents] = await Promise.all([
+    supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "assistant")
+      .gte("created_at", monthStartUtc()),
+    supabase.from("documents").select("id", { count: "exact", head: true }),
+  ]);
+  return { answers: answers.count ?? 0, documents: documents.count ?? 0 };
+}
+
 export async function getOverview() {
   const assistant = await getMyAssistant();
   const supabase = await createClient();

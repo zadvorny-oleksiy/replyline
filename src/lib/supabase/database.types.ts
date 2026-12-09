@@ -40,6 +40,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      billing: {
+        Row: {
+          assistant_id: string;
+          cancel_at_period_end: boolean;
+          current_period_end: string | null;
+          last_event_at: string | null;
+          plan: string;
+          stripe_customer_id: string | null;
+          stripe_subscription_id: string | null;
+          subscription_status: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assistant_id: string;
+          cancel_at_period_end?: boolean;
+          current_period_end?: string | null;
+          last_event_at?: string | null;
+          plan?: string;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
+          subscription_status?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          assistant_id?: string;
+          cancel_at_period_end?: boolean;
+          current_period_end?: string | null;
+          last_event_at?: string | null;
+          plan?: string;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
+          subscription_status?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "billing_assistant_id_fkey";
+            columns: ["assistant_id"];
+            isOneToOne: true;
+            referencedRelation: "assistants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       chunks: {
         Row: {
           assistant_id: string;
@@ -259,11 +304,42 @@ export type Database = {
           },
         ];
       };
+      stripe_events: {
+        Row: {
+          id: string;
+          received_at: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          received_at?: string;
+          type: string;
+        };
+        Update: {
+          id?: string;
+          received_at?: string;
+          type?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      apply_subscription: {
+        Args: {
+          p_assistant_id: string;
+          p_cancel_at_period_end: boolean;
+          p_current_period_end: string;
+          p_customer_id: string;
+          p_event_at: string;
+          p_status: string;
+          p_subscription_id: string;
+        };
+        Returns: string;
+      };
       match_chunks: {
         Args: { p_assistant_id: string; p_limit?: number; p_query: string; p_terms: string[] };
         Returns: {
@@ -274,6 +350,8 @@ export type Database = {
           title: string;
         }[];
       };
+      plan_document_limit: { Args: { p_plan: string }; Returns: number };
+      plan_message_limit: { Args: { p_plan: string }; Returns: number };
     };
     Enums: {
       [_ in never]: never;

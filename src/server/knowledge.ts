@@ -41,6 +41,11 @@ export async function addDocument(input: {
     })
     .select("id")
     .single();
+  if (error?.code === "P0002") {
+    throw new KnowledgeError(
+      "You've reached the document limit of your plan. Delete a document or upgrade to Pro.",
+    );
+  }
   if (error || !doc) throw new KnowledgeError("Could not save the document. Try again.");
 
   const { error: chunkError } = await supabase.from("chunks").insert(
