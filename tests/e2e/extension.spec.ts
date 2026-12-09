@@ -162,7 +162,7 @@ test("the Chrome extension saves a web page to the knowledge base", async ({
     await expect(page.getByText("Documents (1)")).toBeVisible();
     await expect(page.getByText(/^Web page ·/)).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /localhost:3000\/e2e\/opening-hours/ }),
+      page.getByRole("link", { name: `${new URL(origin).host}${FIXTURE_PATH}` }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Widget & settings" }).click();
     const chat = page.frameLocator('iframe[title="Chat preview"]');

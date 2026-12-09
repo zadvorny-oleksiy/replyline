@@ -6,6 +6,9 @@ Upload your FAQ, price list or policies, paste one line of code into your websit
 instant answers in their own language. Questions the assistant couldn't answer become leads and show you
 what's missing from your knowledge base.
 
+**Live demo:** https://replyline-six.vercel.app (ask the demo coffee shop's assistant anything, or
+create your own assistant for free).
+
 > Portfolio project. "Lumen Coffee Roasters" in the demo is a fictional business.
 
 ## What it does
