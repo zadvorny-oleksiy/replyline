@@ -8,13 +8,20 @@ const email = "demo@replyline.example";
 const password = process.env.DEMO_PASSWORD ?? "demo-password-123";
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 900 },
+  deviceScaleFactor: 2,
+});
 
 // Landing: the hero with the live demo answering a question.
 await page.goto(base);
 await page.getByRole("button", { name: "Do you ship abroad?" }).click();
 const demo = page.frameLocator('iframe[title="Live demo: chat with Lumen Coffee Roasters"]');
-await demo.getByText(/Source|Sources/).first().waitFor({ timeout: 60_000 }).catch(() => {});
+await demo
+  .getByText(/Source|Sources/)
+  .first()
+  .waitFor({ timeout: 60_000 })
+  .catch(() => {});
 await page.waitForTimeout(1000);
 await page.screenshot({ path: `${out}/landing.png` });
 
@@ -41,7 +48,11 @@ await page.getByRole("button", { name: "Open chat" }).click();
 const chat = page.frameLocator('iframe[title="Chat"]');
 await chat.getByLabel("Your question").fill("When do you roast?");
 await chat.getByLabel("Your question").press("Enter");
-await chat.getByText(/Source|Sources/).first().waitFor({ timeout: 60_000 }).catch(() => {});
+await chat
+  .getByText(/Source|Sources/)
+  .first()
+  .waitFor({ timeout: 60_000 })
+  .catch(() => {});
 await page.waitForTimeout(1000);
 await page.screenshot({ path: `${out}/widget.png` });
 
