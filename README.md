@@ -7,9 +7,20 @@ instant answers in their own language. Questions the assistant couldn't answer b
 what's missing from your knowledge base.
 
 **Live demo:** https://replyline-six.vercel.app (ask the demo coffee shop's assistant anything, or
-create your own assistant for free).
+create your own assistant for free). **Demo video (1 min):** [docs/demo.mp4](docs/demo.mp4)
 
 > Portfolio project. "Lumen Coffee Roasters" in the demo is a fictional business.
+
+![Landing page with the live demo assistant](docs/screenshots/landing.png)
+
+| The widget on a shop website                | Knowledge base                                      |
+| ------------------------------------------- | --------------------------------------------------- |
+| ![Chat widget](docs/screenshots/widget.png) | ![Knowledge base](docs/screenshots/knowledge.png)   |
+| **Dashboard overview**                      | **Chrome extension setup**                          |
+| ![Overview](docs/screenshots/overview.png)  | ![Chrome extension](docs/screenshots/extension.png) |
+
+The live demo runs without an AI key, so answers there are quoted excerpts from the documents
+(offline mode). With `ANTHROPIC_API_KEY` set, Claude writes the answers.
 
 ## What it does
 
